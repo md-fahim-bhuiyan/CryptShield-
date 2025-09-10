@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CryptShield - Password Strength Checker</title>
+  <!-- Google Fonts: Poppins for cute, readable font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet" />
+  <!-- Bootstrap CSS CDN for responsiveness and styling -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons for cute icons like eye and shields -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet" />
+  <style>
+    /* Base body with pastel gradient for aesthetic feel */
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #fcefee 0%, #f9f7fc 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      color: #4a4a4a;
+      overflow-x: hidden;
+    }
+    body.dark {
+      background: linear-gradient(135deg, #2c2c3e 0%, #1a1a2e 100%);
+      color: #ddd;
+    }
+
+    /* Card container with soft shadows and rounded corners for cuteness */
+    .card {
+      max-width: 480px;
+      width: 100%;
+      background: #fff;
+      border-radius: 1.25rem;
+      box-shadow: 0 8px 24px rgba(255, 182, 193, 0.3);
+      padding: 2rem 2.5rem;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    body.dark .card {
+      background: #2f2f44;
+      box-shadow: 0 8px 24px rgba(255, 105, 180, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* Heading with cute color and icon */
+    h1 {
+      font-weight: 600;
+      font-size: 2.25rem;
+      margin-bottom: 1.5rem;
+      text-align: center;
+      color: #d6336c;
+      text-shadow: 0 1px 3px rgba(214, 51, 108, 0.5);
+    }
+    body.dark h1 {
+      color: #ff69b4;
+      text-shadow: 0 1px 3px rgba(255, 105, 180, 0.8);
+    }
+
+    /* Password input wrapper with relative positioning for eye icon */
+    .password-wrapper {
+      position: relative;
+    }
+    .form-control {
+      border-radius: 1rem;
+      padding-right: 3rem;
+      font-size: 1.1rem;
+      box-shadow: 0 4px 12px rgba(255, 182, 193, 0.3);
+      transition: all 0.3s ease;
+      border: 1px solid #ddd;
+    }
+    .form-control:focus {
+      box-shadow: 0 0 8px 3px #d6336caa;
+      border-color: #d6336c;
+      outline: none;
+    }
+    body.dark .form-control {
+      background-color: #3a3a5a;
+      color: #eee;
+      border-color: #5a2a4a;
+      box-shadow: 0 4px 12px rgba(255, 105, 180, 0.4);
+    }
+    body.dark .form-control:focus {
+      box-shadow: 0 0 8px 3px #ff69b4cc;
+      border-color: #ff69b4;
+    }
+
+    /* Eye toggle button for showing/hiding password */
+    .btn-toggle-visibility {
+      position: absolute;
+      top: 50%;
+      right: 1rem;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: #d6336c;
+      font-size: 1.4rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      user-select: none;
+      z-index: 10;
+      width: 2rem;
+      height: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+    }
+    .btn-toggle-visibility:hover {
+      color: #ff69b4;
+      background-color: rgba(214, 51, 108, 0.1);
+    }
+    body.dark .btn-toggle-visibility {
+      color: #ff69b4;
+    }
+    body.dark .btn-toggle-visibility:hover {
+      background-color: rgba(255, 105, 180, 0.1);
+    }
+
+    /* Help text */
+    .form-text {
+      font-size: 0.9rem;
+      color: #6c757d;
+      margin-top: 0.25rem;
+    }
+    body.dark .form-text {
+      color: #adb5bd;
+    }
+
+    /* Strength meter with cute colors and animations */
+    .progress {
+      height: 1.5rem;
+      border-radius: 1rem;
+      background: #f8d7da;
+      box-shadow: inset 0 2px 5px rgba(255, 182, 193, 0.5);
+      overflow: hidden;
+      margin-bottom: 0.5rem;
+    }
+    .progress-bar {
+      transition: all 0.5s ease;
+      box-shadow: 0 0 8px rgba(214, 51, 108, 0.7);
+    }
+    body.dark .progress {
+      background: #4a2a4a;
+      box-shadow: inset 0 2px 5px rgba(255, 105, 180, 0.6);
+    }
+
+    /* Strength text with dynamic color */
+    #strengthText {
+      font-weight: 600;
+      font-size: 1rem;
+      text-align: center;
+      margin-bottom: 1rem;
+      color: #d6336c;
+      text-shadow: 0 1px 2px rgba(214, 51, 108, 0.6);
+      transition: all 0.3s ease;
+    }
+    body.dark #strengthText {
+      color: #ff69b4;
+      text-shadow: 0 1px 2px rgba(255, 105, 180, 0.8);
+    }
+
+    /* Suggestions with rounded alerts */
+    #suggestions .alert {
+      border-radius: 1rem;
+      font-size: 0.95rem;
+      box-shadow: 0 4px 12px rgba(255, 182, 193, 0.3);
+      transition: all 0.3s ease;
+      margin-bottom: 0;
+      animation: slideIn 0.5s ease-out;
+    }
+    body.dark #suggestions .alert {
+      box-shadow: 0 4px 12px rgba(255, 105, 180, 0.4);
+    }
+
+    /* Buttons with pill shape and hover effects */
+    .btn {
+      border-radius: 2rem;
+      font-weight: 600;
+      padding: 0.5rem 1.5rem;
+      box-shadow: 0 4px 12px rgba(255, 182, 193, 0.3);
+      transition: all 0.3s ease;
+      min-width: 140px;
+      border: none;
+    }
+    .btn:hover {
+      box-shadow: 0 6px 20px rgba(255, 105, 180, 0.6);
+      transform: translateY(-2px);
+    }
+    body.dark .btn {
+      box-shadow: 0 4px 12px rgba(255, 105, 180, 0.4);
+    }
+    body.dark .btn:hover {
+      box-shadow: 0 6px 20px rgba(255, 182, 193, 0.7);
+    }
+
+    /* Result box with soft background and scroll */
+    #result {
+      background: #fff0f6;
+      border-radius: 1rem;
+      padding: 1rem 1.5rem;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.95rem;
+      max-height: 180px;
+      overflow-y: auto;
+      box-shadow: 0 8px 24px rgba(255, 182, 193, 0.3);
+      transition: all 0.4s ease;
+      white-space: pre-wrap;
+      word-break: break-word;
+      scroll-behavior: smooth;
+    }
+    #result::-webkit-scrollbar {
+      width: 8px;
+    }
+    #result::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 1rem;
+    }
+    #result::-webkit-scrollbar-thumb {
+      background: #d6336c;
+      border-radius: 1rem;
+    }
+    #result::-webkit-scrollbar-thumb:hover {
+      background: #ff69b4;
+    }
+    body.dark #result {
+      background: #4a2a4a;
+      color: #ffd6e8;
+      box-shadow: 0 8px 24px rgba(255, 105, 180, 0.5);
+    }
+    body.dark #result::-webkit-scrollbar-thumb {
+      background: #ff69b4;
+    }
+    body.dark #result::-webkit-scrollbar-thumb:hover {
+      background: #ffb3ba;
+    }
+
+    /* Keyframes for slide-in animation */
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Responsive adjustments for all devices */
+    @media (max-width: 576px) {
+      .card {
+        padding: 1.5rem 1.75rem;
+        margin: 1rem;
+      }
+      h1 {
+        font-size: 1.75rem;
+      }
+      .btn {
+        width: 100%;
+        min-width: auto;
+        margin-right: 0;
+        margin-bottom: 0.75rem;
+      }
+      .btn:last-child {
+        margin-bottom: 0;
+      }
+      #result {
+        max-height: 140px;
+        font-size: 0.9rem;
+        padding: 0.75rem 1rem;
+      }
+      .progress {
+        height: 1.25rem;
+      }
+      .btn-toggle-visibility {
+        font-size: 1.2rem;
+      }
+    }
+    @media (max-width: 768px) {
+      body {
+        padding: 1rem;
+      }
+    }
+    @media (min-width: 1200px) {
+      .card {
+        max-width: 500px;
+      }
+      h1 {
+        font-size: 2.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="card shadow-sm">
+    <h1>CryptShield <i class="bi bi-shield-lock-fill text-danger"></i></h1>
+
+    <div class="mb-4 password-wrapper">
+      <label for="passwordInput" class="form-label fw-semibold">Enter Password</label>
+      <input type="password" class="form-control" id="passwordInput" autocomplete="new-password" aria-describedby="passwordHelp" placeholder="Type your password..." />
+      <button type="button" class="btn-toggle-visibility" id="toggleVisibility" aria-label="Toggle password visibility" title="Show/Hide Password">
+        <i class="bi bi-eye"></i>
+      </button>
+      <div id="passwordHelp" class="form-text">Use 8-64 characters with uppercase, lowercase, numbers &amp; special symbols.</div>
+    </div>
+
+    <label class="form-label fw-semibold">Strength Meter</label>
+    <div class="progress mb-2" role="progressbar" aria-label="Password strength meter">
+      <div id="strengthBar" class="progress-bar" style="width: 0%; background-color: #d6336c;"></div>
+    </div>
+    <div id="strengthText" aria-live="polite" aria-atomic="true"></div>
+
+    <div id="suggestions" class="mb-4" aria-live="polite" aria-atomic="true"></div>
+
+    <div class="d-flex flex-column flex-sm-row flex-wrap justify-content-center gap-3 mb-3">
+      <button id="checkLeakBtn" class="btn btn-danger" title="Check if password has been leaked">
+        <i class="bi bi-shield-lock-fill me-1"></i> Check Leak
+      </button>
+      <button id="generateBtn" class="btn btn-success" title="Generate a strong password">
+        <i class="bi bi-lightning-fill me-1"></i> Generate
+      </button>
+      <button id="exportBtn" class="btn btn-outline-primary" title="Export password report as JSON">
+        <i class="bi bi-file-earmark-arrow-down-fill me-1"></i> Export JSON
+      </button>
+    </div>
+
+    <div>
+      <h5 class="fw-semibold mb-2">Result</h5>
+      <pre id="result" tabindex="0" aria-live="polite" aria-atomic="true"></pre>
+    </div>
+<footer style="text-align: center;">
+  Developed by Fahim Bhuiyan || 2025
+</footer>
+
+  </div>
+
+  <!-- Bootstrap JS Bundle CDN for interactivity -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    (() => {
+      // Get DOM elements
+      const passwordInput = document.getElementById('passwordInput');
+      const strengthBar = document.getElementById('strengthBar');
+      const strengthText = document.getElementById('strengthText');
+      const suggestions = document.getElementById('suggestions');
+      const result = document.getElementById('result');
+      const checkLeakBtn = document.getElementById('checkLeakBtn');
+      const generateBtn = document.getElementById('generateBtn');
+      const exportBtn = document.getElementById('exportBtn');
+      const toggleVisibility = document.getElementById('toggleVisibility');
+      const body = document.body;
+
+      // Dictionary words sample (expandable for better checks)
+      const dictionaryWords = ['password', '123456', 'qwerty', 'abc123', 'letmein', 'monkey', 'dragon', 'baseball', 'football', 'iloveyou'];
+
+      // Character sets for entropy calculation
+      const charSets = {
+        lower: 'abcdefghijklmnopqrstuvwxyz',
+        upper: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+        digits: '0123456789',
+        special: '!@#$%^&*()-_=+[]{}|;:\'",.<>?/`~'
+      };
+
+      // Calculate password entropy using formula: length * log2(possibleChars)
+      function calculateEntropy(pw) {
+        let possibleChars = 0;
+        if (/[a-z]/.test(pw)) possibleChars += charSets.lower.length;
+        if (/[A-Z]/.test(pw)) possibleChars += charSets.upper.length;
+        if (/\d/.test(pw)) possibleChars += charSets.digits.length;
+        if (/[^a-zA-Z0-9]/.test(pw)) possibleChars += charSets.special.length;
+        if (possibleChars === 0) return 0;
+        return pw.length * Math.log2(possibleChars);
+      }
+
+      // Check for repeated patterns (simple check for substrings)
+      function hasRepeatedPatterns(pw) {
+        for (let i = 1; i <= pw.length / 2; i++) {
+          const pattern = pw.slice(0, i);
+          if (pattern.repeat(Math.floor(pw.length / i)) === pw) return true;
+        }
+        return false;
+      }
+
+      // Check if password contains common dictionary words (case insensitive)
+      function containsDictionaryWord(pw) {
+        const lowerPw = pw.toLowerCase();
+        return dictionaryWords.some(word => lowerPw.includes(word));
+      }
+
+      // Validate basic strength rules and return list of errors
+      function checkBasicRules(pw) {
+        const errors = [];
+        if (pw.length < 8) errors.push('Add more characters (min 8).');
+        if (pw.length > 64) errors.push('Password too long (max 64).');
+        if (!/[a-z]/.test(pw)) errors.push('Add lowercase letters.');
+        if (!/[A-Z]/.test(pw)) errors.push('Add uppercase letters.');
+        if (!/\d/.test(pw)) errors.push('Add numbers.');
+        if (!/[^a-zA-Z0-9]/.test(pw)) errors.push('Add special symbols.');
+        if (containsDictionaryWord(pw)) errors.push('Avoid dictionary words.');
+        if (hasRepeatedPatterns(pw)) errors.push('Avoid repeated patterns.');
+        return errors;
+      }
+
+      // Rate password based on entropy
+      function rateEntropy(entropy) {
+        if (entropy < 28) return { rating: 'Weak', color: '#f44336' };
+        if (entropy < 37) return { rating: 'Fair', color: '#ff9800' };
+        if (entropy < 60) return { rating: 'Strong', color: '#2196f3' };
+        return { rating: 'Very Strong', color: '#4caf50' };
+      }
+
+      // Update UI for strength meter, suggestions, and reset result
+      function updateStrengthUI(pw) {
+        if (!pw) {
+          strengthBar.style.width = '0%';
+          strengthBar.style.backgroundColor = 'transparent';
+          strengthText.textContent = '';
+          suggestions.innerHTML = '';
+          result.textContent = '';
+          return;
+        }
+        const entropy = calculateEntropy(pw);
+        const { rating, color } = rateEntropy(entropy);
+        const widthPercent = Math.min(100, (entropy / 60) * 100);
+        strengthBar.style.width = widthPercent + '%';
+        strengthBar.style.backgroundColor = color;
+        strengthText.textContent = `Entropy: ${entropy.toFixed(2)} bits — ${rating}`;
+        strengthText.style.color = color;
+
+        const errors = checkBasicRules(pw);
+        if (errors.length) {
+          suggestions.innerHTML = `<div class="alert alert-warning p-2" role="alert"><ul class="mb-0" style="padding-left: 1.2rem;">${errors.map(e => `<li>${e}</li>`).join('')}</ul></div>`;
+        } else {
+          suggestions.innerHTML = `<div class="alert alert-success p-2" role="alert">Great password! 🎉</div>`;
+        }
+        result.textContent = '';
+      }
+
+      // Compute SHA1 hash for private leak check
+      async function sha1(str) {
+        const buf = new TextEncoder().encode(str);
+        const hashBuffer = await crypto.subtle.digest('SHA-1', buf);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+
+      // Check password against Have I Been Pwned API using k-anonymity
+      async function checkLeak(pw) {
+        if (!pw) {
+          alert('Please enter a password first.');
+          return;
+        }
+        result.innerHTML = `<div class="text-center text-muted">Checking leak database... <div class="spinner-border spinner-border-sm ms-2" role="status" aria-hidden="true"></div></div>`;
+        const hash = (await sha1(pw)).toUpperCase();
+        const prefix = hash.slice(0, 5);
+        const suffix = hash.slice(5);
+        try {
+          const res = await fetch(`https://api.pwnedpasswords.com/range/${prefix}`);
+          if (!res.ok) throw new Error('API error');
+          const text = await res.text();
+          const lines = text.split('\n');
+          const foundLine = lines.find(line => line.startsWith(suffix));
+          if (foundLine) {
+            const count = foundLine.split(':')[1].trim();
+            result.innerHTML = `<div class="alert alert-danger text-center" role="alert">⚠️ Your password was found <strong>${count}</strong> times in data breaches! Please change it immediately.</div>`;
+          } else {
+            result.innerHTML = `<div class="alert alert-success text-center" role="alert">✅ Your password was NOT found in known leaks. Good job! 🎉</div>`;
+          }
+        } catch (e) {
+          result.innerHTML = `<div class="alert alert-danger text-center" role="alert">Error checking leaks: ${e.message}</div>`;
+        }
+      }
+
+      // Generate a strong, random password
+      function generatePassword(length = 16) {
+        const allChars = charSets.lower + charSets.upper + charSets.digits + charSets.special;
+        let pw = '';
+        // Ensure at least one character from each set
+        pw += charSets.lower[Math.floor(Math.random() * charSets.lower.length)];
+        pw += charSets.upper[Math.floor(Math.random() * charSets.upper.length)];
+        pw += charSets.digits[Math.floor(Math.random() * charSets.digits.length)];
+        pw += charSets.special[Math.floor(Math.random() * charSets.special.length)];
+        // Fill the rest with random characters
+        for (let i = 4; i < length; i++) {
+          pw += allChars[Math.floor(Math.random() * allChars.length)];
+        }
+        // Shuffle the password for randomness
+        pw = pw.split('').sort(() => 0.5 - Math.random()).join('');
+        return pw;
+      }
+
+      // Export password report as JSON download
+      function exportReport(pw) {
+        if (!pw) {
+          alert('Please enter a password first.');
+          return;
+        }
+        const entropy = calculateEntropy(pw);
+        const errors = checkBasicRules(pw);
+        const { rating } = rateEntropy(entropy);
+        const report = {
+          password: pw,
+          length: pw.length,
+          entropy: entropy.toFixed(2),
+          rating,
+          errors,
+          timestamp: new Date().toISOString()
+        };
+        const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'CryptShield_Password_Report.json';
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      // Toggle password visibility with eye icon
+      function togglePasswordVisibility() {
+        if (passwordInput.type === 'password') {
+          passwordInput.type = 'text';
+          toggleVisibility.innerHTML = '<i class="bi bi-eye-slash"></i>';
+          toggleVisibility.title = 'Hide Password';
+        } else {
+          passwordInput.type = 'password';
+          toggleVisibility.innerHTML = '<i class="bi bi-eye"></i>';
+          toggleVisibility.title = 'Show Password';
+        }
+      }
+
+      // Event listeners for interactivity
+      passwordInput.addEventListener('input', e => {
+        updateStrengthUI(e.target.value);
+      });
+
+      checkLeakBtn.addEventListener('click', () => {
+        checkLeak(passwordInput.value);
+      });
+
+      generateBtn.addEventListener('click', () => {
+        const newPw = generatePassword(16);
+        passwordInput.value = newPw;
+        updateStrengthUI(newPw);
+        result.innerHTML = `<div class="alert alert-info text-center" role="alert">Generated strong password!</div>`;
+      });
+
+      exportBtn.addEventListener('click', () => {
+        exportReport(passwordInput.value);
+      });
+
+      toggleVisibility.addEventListener('click', togglePasswordVisibility);
+
+      // Initialize UI on load
+      updateStrengthUI('');
+    })();
+  </script>
+</body>
+</html>
+</content>
+</create_file>
